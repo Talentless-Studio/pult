@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+# A module = modules/<name> (DSP, rlib) + modules/<name>/plugin (cdylib, three lines).
+members = ["dsp", "core", "testkit", "registry", "mix", "cli", "modules/*"]
+exclude = ["vendor"]
+
+[workspace.dependencies]
+pult-dsp = { path = "dsp" }
+pult-core = { path = "core" }
+pult-testkit = { path = "testkit" }
+pult-registry = { path = "registry" }
+pult-mix = { path = "mix" }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+debug = false
+
+# DSP tests are too slow unoptimised. No debug info: it was most of a 2.5 GB target/debug, and
+# every worktree has its own target (the disk is small).
+[profile.dev]
+opt-level = 2
+debug = false

@@ -1,0 +1,13 @@
+[package]
+name = "pult-chorus"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+pult-dsp = { workspace = true }
+pult-core = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+pult-testkit = { workspace = true }

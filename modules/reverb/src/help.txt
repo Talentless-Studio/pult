@@ -1,0 +1,86 @@
+Reverb for a voice (the FabFilter Pro-R 2 slot): a short room or plate behind the dry voice, as an
+insert (mix 5-25 %) or on a send (mix 100). Two styles, fitted to Pro-R 2's styles of the same
+names by measurement (decay per octave, tail spectrum, onset, stereo, modulation; NOTES.md has
+the numbers):
+  modern (default): a room. The sound starts 6.6 ms after `predelay` with eight early
+    reflections per side (they fade as `distance` grows, nearly gone from 55 %), then a smooth
+    diffuse tail. Lows last about 1.25 x longer than 1 kHz, the top end shorter (bright and
+    distance lengthen it). Slow pitch drift of about 3-4 cents (sd) in the tail, like Pro-R's
+    Character 30 %. The main voice chain's setting: style=modern decay=0.59 predelay=15
+    distance=30 bright=-25 mix=6.
+  plate: dense from the first millisecond after `predelay` (no separate reflections), darker
+    above 8 kHz, the top end lasts as long as the mids, the lows longer the longer the decay;
+    `bright` is a low pass that moves (-100: dull, about 300 Hz; -25: about 5 kHz; 0: 9 kHz;
+    50: 15 kHz); `distance` also lengthens the decay (x0.93 at 0 %, x1.03 at 100 % against
+    30 %). Livelier drift, about 9 cents (sd).
+How close to Pro-R 2 (NOTES.md): impulse responses at the chains' settings: T30 per octave
+63 Hz-8 kHz mostly within 5-10 %, tail spectrum per third-octave up to 16 kHz within about
+1-2 dB, first 20 / 80 ms energy within 1 dB; over the knobs (both styles) the wet level within
+0.6 dB and 8 kHz against 1 kHz within 0.7 dB at every Distance / Brightness Pro-R was measured
+at; on the takes (wet only, the chains' settings) the octave balance 125 Hz-8 kHz within ~1 dB.
+
+Parameters (real units):
+  style     modern | plate.
+  decay     s, 0.2-10: RT60 at 1 kHz at distance 30 % (the report's decay_s says what is set).
+            The room size (line lengths) follows the decay: in silence at once, but while a
+            tail rings it moves at 60 cents/s of pitch, so a big change bends a ringing tail
+            only slightly (2.0 -> 0.3 s: the room takes ~25 s to shrink if the voice never
+            stops; once the input has been under -80 dBFS for 4 x decay it jumps). The decay
+            itself is right at once.
+  predelay  ms, 0-500: Pro-R's Predelay as it is (modern adds its 6.6 ms reflection gap).
+  distance  %, 0-100: Pro-R's Distance as it is: near = loud, early reflections up front; far =
+            quieter, a softer onset. Wet level of an impulse (modern, Pro-R = ours within
+            0.4 dB): -3.4 dB at 0 %, -6.9 at 15, -9.3 at 30, -11.9 at 55, -14.1 at 80, -15.1
+            at 100; 8 kHz against 1 kHz, relative to 30 %: +6.3, +3.8, 0, -4.0, -5.2, -6.2 dB.
+            Plate: -7.7 / -9.3 / -11.6 / -14.5 dB at 0 / 30 / 55 / 100 %.
+  bright    %, -100..100: Pro-R's Brightness as it is: the tail's top end, tone and decay
+            together. Modern, 8 kHz against 1 kHz relative to -25 (Pro-R = ours within
+            0.7 dB): -8.3 dB at -100, -2.8 at -50, +4.0 at 0, +6.5 at 25, +7.9 at 50; T30 at
+            8 kHz against 1 kHz 0.60 / 0.76 / 0.80 / 0.89 / 0.93 at -100 / -25 / 0 / 25 / 50; wet
+            level -13.9 / -9.3 / -7.9 / -6.7 / -6.0 dB. Plate: a low pass (above). Above +50
+            Pro-R was not measured: ours continues the last step.
+  width     %, 0-150: side gain x width/100 (0 = mono tail, 100 = as built, 150 = wider).
+  lowcut    Hz, 20-2000: 24 dB/oct high pass on the wet signal (20 = only subsonics go).
+  highcut   Hz, 1000-20000 (20000 = off): 12 dB/oct low pass on the wet signal.
+  duck      dB, 0-24 (0 = off): turns the wet signal down while the input is loud: `duck` dB
+            for an input at 0 dBFS RMS, linear in dB down to nothing at -38 dBFS (74 % at -10,
+            half at -19); level = mean square of the channels over 5 ms; in with 12 ms, out with 110 ms.
+            Pro-R's Ducking value in dB is the same number (4 dB there = duck=4: -1.9 dB of wet
+            at -20 dBFS input, -3.8 dB at -3 dBFS).
+  mix       %, 0-100: equal power, dry = cos(90 deg x mix), wet = sin(90 deg x mix):
+              mix 6   -> dry -0.04 dB, wet -20.5 dB
+              mix 25  -> dry -0.69 dB, wet -8.3 dB
+              mix 50  -> dry -3.01 dB, wet -3.01 dB
+              mix 100 -> dry off, wet 0 dB (a send)
+            0 = the input unchanged (neutral). Same law as Pro-R's Mix.
+  out       dB, -24..24: output gain (dry and wet).
+No latency. Changes glide (distance, bright, style over ~50 ms, predelay without clicks, decay
+as above); the render is deterministic (the modulation restarts from the same phase on reset).
+Sample rates: fitted at 48 kHz. At 88.2 kHz and up the reverb runs at a half (a quarter from
+176.4 kHz) of the rate inside, so 96 kHz sounds as 48 kHz and 88.2 as 44.1 (the wet is band
+limited to ~20 kHz there; the dry is untouched); at 44.1 kHz a shelf puts back the top the
+rate takes. The wet's 8-16 kHz agrees within 0.75 dB at 44.1 / 48 / 96 kHz.
+
+Coming from Pro-R 2 (Lock Mix off): Predelay, Distance, Brightness, Mix and Ducking: type the
+numbers as they are. Space -> decay (T30 at 1 kHz, measured):
+  modern: decay = 0.85 x Space: Space 300 ms -> 0.26, 700 -> 0.59, 800 -> 0.68, 1900 -> 1.62,
+          2500 -> 2.1, 5000 -> 4.3.
+  plate:  Space 300 ms -> 0.55, 700 -> 0.84, 1000 -> 1.0, 1900 -> 1.62, 3000 -> 2.8.
+Stereo Width (mono source): Pro-R 0 -> width 0, 30 -> 34, 50 -> 62, 70-100 -> 100, 120 -> 150.
+Decay Rate EQ, Post EQ, Character other than 30 %, Freeze and the other styles (Vintage...) are
+not here: Character 30 % (Pro-R's default) is built into each style; Character 0 (no drift) has
+no equivalent. Pro-R picks a random drift per instance; ours is the same on every render.
+Mono (1 channel): both halves of the tank get the channel and the output is the left channel of
+the stereo render (identical to it).
+
+Report (`did`): wet_vs_dry_db (wet energy against the dry part at the output; null at mix 100),
+wet_vs_input_db (wet against the input), decay_s {125, 1k, 8k} (the RT60 the tank is set to),
+tail_tone_vs_dry_db {low_250, high_6k} (the wet signal's share of energy below 250 Hz / above
+6 kHz against the input's: + = muddier / hissier than the voice), duck_db {mean, max} (how much
+the wet was turned down), tail_at_end_db (the wet level at the end of the render against its
+loudest moment, whole dB), tail_cut (true when the render stopped with the tail above -60 dB: render
+longer, or the tail is cut).
+How to read it: an insert behind a voice sits around wet_vs_dry -15..-25 dB (mix 6 at -20 is the
+main chain); low_250 over about +3 dB means the tail muddies the voice (lowcut 150-300 Hz);
+high_6k over +3 dB means a hissy tail (bright down or highcut). duck mean 1-2 dB with duck 4
+is a voice that keeps the tail clear while it sings.

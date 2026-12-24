@@ -1,0 +1,27 @@
+[package]
+name = "pult-registry"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+pult-core = { workspace = true }
+pult-limiter = { path = "../modules/limiter" }
+pult-eq = { path = "../modules/eq" }
+pult-comp = { path = "../modules/comp" }
+pult-deess = { path = "../modules/deess" }
+pult-sat = { path = "../modules/sat" }
+pult-gate = { path = "../modules/gate" }
+pult-reso = { path = "../modules/reso" }
+pult-excite = { path = "../modules/excite" }
+pult-reverb = { path = "../modules/reverb" }
+pult-delay = { path = "../modules/delay" }
+pult-multiband = { path = "../modules/multiband" }
+pult-distortion = { path = "../modules/distortion" }
+pult-clipper = { path = "../modules/clipper" }
+pult-stereo = { path = "../modules/stereo" }
+pult-crush = { path = "../modules/crush" }
+pult-chorus = { path = "../modules/chorus" }
+pult-transient = { path = "../modules/transient" }
+pult-vocoder = { path = "../modules/vocoder" }
+pult-shift = { path = "../modules/shift" }

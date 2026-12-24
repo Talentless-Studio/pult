@@ -1,0 +1,44 @@
+Pult: audio modules operated by commands. Every value is in real units (dB, Hz, ms, %).
+
+A session is a chain of modules. In a plugin instance the chain is that one module; offline
+(`pult run`) it is the chain file. The same commands work in both.
+
+Commands (JSON: {"cmd": "<name>", "<key>": <value>, ...}; CLI: <name> key=value ...):
+  status                 sample rate, channels, latency, the slots of the chain
+  params [at=<slot>]     parameter schema with current values: id, unit, range, step, default, help
+  get    [at=<slot>]     current values
+  set    [at=<slot>] <id>=<value> ...
+                         set parameters. Values: -1, -1dB, 1.2k, 0.5s, a choice by name, on/off.
+                         All or nothing: one bad value and nothing changes. `prefix:` shortens
+                         ids: `set b1: freq=120 gain=-4` is b1.freq=120 b1.gain=-4.
+  defaults [at=<slot>]   all parameters of the slot back to their defaults
+  report [reset=true]    what every module did since the last reset: levels and tone before/after
+                         (LUFS, true peak, crest, third-octave change) and the module's own numbers
+                         (gain reduction: % of time active, median, p95, max). `previous` holds the
+                         last run with signal that a reset ended (a host resets a plugin after a
+                         render: look there for the render's numbers). reset=true clears the
+                         statistics (not the audio).
+  chain                  the chain as text (a module's state: one line, non-default values only)
+  load chain=<text>      replace the chain (in a plugin: the line of that module; sets its values)
+  help [topic=<module>]  this text, or a module's manual
+  modules                the modules this build knows
+
+<slot> is a slot's name (the module id unless `as=<name>` renamed it) or its number from 1.
+With one slot in the chain `at` can be left out.
+
+Reading a report: `in` / `out` are the levels around the module, `change` is out minus in,
+`change.tone` is the per-band change with plain gain taken out (0 everywhere = no tonal change;
+`in_db` is the band's level at the input, bands 50 dB under the strongest are left out),
+`tone_notable` lists the bands that moved 1 dB or more, `did` is the module's own account.
+Check `did` before listening: a dynamics module that is active 90 % of the time or far outside
+the gain reduction you intended is mis-set, whatever the knobs say.
+
+Side chain (key): some modules can listen to ANOTHER signal than the one they process (comp
+key=ext: duck a beat under the vocal bus). `status` marks them `keyed`. The key reaches a chain
+from outside: the plugin's side chain input (REAPER: send the key track to channels 3/4 of the
+plugin's track), `pult run --key <key.wav>` offline, a `key` send in `pult mix`. It must start
+with the input and have its rate; the session delays it with the signal. A report of a chain
+with a keyed module has `key: {given, peak_db}`; a module set to listen says `key: ext` in its
+`did`, or `key: missing` when nothing was connected (it then heard silence and did nothing).
+`missing` shows offline only: a host hands a plugin silence on a side chain nothing is routed
+to, so there the sign is `key.peak_db: -200` (and a module that never moves).
