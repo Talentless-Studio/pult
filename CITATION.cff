@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Pult"
+abstract: "Audio processing from the command line: 19 modules, a mixer and tests that compare every sample."
+authors:
+  - name: "Talentless Studio"
+    website: "https://talentless.studio/en/"
+    city: "Almaty"
+    country: "KZ"
+repository-code: "https://github.com/Talentless-Studio/pult"
+url: "https://talentless.studio/en/open-source/"
+license: MIT
+version: 0.1.0
+date-released: 2026-12-24
