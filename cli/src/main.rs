@@ -7,6 +7,9 @@
 //!   pult @<id|label> <cmd> [k=v ...]        a command to a live instance
 //!   pult measure <a.wav>                    levels and spectrum of a file
 //!   pult ab <src.wav> <a.wav> <b.wav>       two processed versions of one source, in numbers
+#[macro_use]
+mod output;
+
 mod analyze;
 mod automaster;
 mod automix;

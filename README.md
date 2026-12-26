@@ -43,6 +43,10 @@ cargo run -p pult -- run 'limiter gain=6 ceiling=-1' input.wav result.wav --json
 cargo run -p pult -- measure result.wav
 ```
 
+### Using a pipe
+
+You can stop reading early, for example with `pult help | head -n 5`. A closed output pipe leaves the command running so a render can finish writing its requested JSON file. Invalid commands and file errors still exit with code 1. [The CLI tests](cli/tests/closed_stdout.rs) close the reader before the first byte to exercise this reliably.
+
 Found a difference between block sizes? Include the module, settings, sample rate, channels and smallest failing block pattern. Please keep session files and private recordings local.
 
 ---
